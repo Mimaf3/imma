@@ -1,0 +1,11 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Majer;Michael;;;
+FN:Michael Majer
+TITLE:Radiologue
+ORG:IMMA Radiologie
+TEL;TYPE=CELL:+33769798288
+EMAIL:michaelmajermd@gmail.com
+URL:https://imma-radiologie.fr
+ADR;TYPE=WORK:;;34 avenue de la République;Maisons-Alfort;;94700;France
+END:VCARD
