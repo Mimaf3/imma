@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Michael Majer - IMMA Radiologie</title>
+<meta name="description" content="Carte de visite numérique du Dr Michael Majer, radiologue : prise de rendez-vous, téléphone, e-mail, adresse et fiche contact.">
+<link rel="canonical" href="https://mimaf3.github.io/imma/DrMajer/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IMMA Radiologie">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Dr Michael Majer · Radiologue · IMMA Radiologie">
+<meta property="og:description" content="Prendre rendez-vous, appeler, écrire ou enregistrer le contact en un geste.">
+<meta property="og:url" content="https://mimaf3.github.io/imma/DrMajer/">
+<meta property="og:image" content="https://mimaf3.github.io/imma/DrMajer/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Carte de visite du Dr Michael Majer, IMMA Radiologie">
+<meta name="twitter:card" content="summary_large_image">
+<script>window.PREF2D=(()=>{try{const v=new URLSearchParams(location.search).get('v');if(v==='2d')return true;if(v==='3d')return false;if(!(window.CSS&&CSS.supports&&CSS.supports('transform-style','preserve-3d')))return true;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return true;const c=navigator.connection;if(c&&c.saveData)return true;if(navigator.deviceMemory&&navigator.deviceMemory<=2)return true;if(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)return true}catch(e){}return false})()</script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;background:radial-gradient(circle at 50% 30%,#fff,#dfe2f0 75%);color:#37408e;font-family:system-ui,sans-serif;text-align:center}
@@ -89,7 +104,7 @@ button{font:600 15px system-ui;padding:12px 22px;border-radius:99px;border:0;bac
 </div>
 <div class="actions"><a href="Michael_Majer.vcf">Ajouter aux contacts</a><a href="https://qrcodegen.vacalink.fr/r/C4A430B4" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Prendre RDV</a></div>
 <button id="flip" type="button">Retourner la carte</button>
-<p class="hint">Glissez de côté pour tourner, vers le bas pour ranger. Touchez un QR code, le téléphone, l’e-mail ou le site pour l’ouvrir.</p>
+<p class="hint">Glissez de côté pour tourner. Touchez le portefeuille (ou glissez vers le bas) pour ranger. Touchez un QR code, le téléphone, l’e-mail ou le site pour l’ouvrir.</p>
 <style>
 /* premium blanc */
 body{background:radial-gradient(ellipse at 50% 35%,#fff,#e9e9ee 55%,#cfd1dc);color:#2d3585}
@@ -160,7 +175,7 @@ async function scan(){
 }
 btn.onclick=scan;
 document.getElementById('flip').addEventListener('click',e=>{if(busy)e.stopImmediatePropagation()},true);
-scan();
+if(!window.PREF2D)scan();
 })();
 </script>
 <style>
@@ -171,6 +186,7 @@ body>.pocket{position:relative;z-index:2;width:min(88vw,390px);height:112px;marg
 .pocket b{letter-spacing:.2em;font-size:12px;color:#bfe6ff}
 .pocket a,.pocket .note{position:relative;font:600 13px Montserrat,system-ui,sans-serif;background:#fff;color:#2d3585;padding:9px 18px;border-radius:99px;text-decoration:none}
 .pocket [data-back]{position:relative;font-size:11px;text-decoration:underline;cursor:pointer}
+.pocket{cursor:pointer}.pocket:has([data-back]){cursor:default}
 .pocket.ready{box-shadow:0 0 0 3px #5bb8ff,0 18px 28px #1c215055}
 #keep{font:600 14px Montserrat,system-ui,sans-serif;padding:13px 24px;border-radius:99px;border:1.5px solid #2d3585;background:#fff;color:#2d3585;cursor:pointer}
 #help{max-width:320px;font:500 13px/1.6 Montserrat,system-ui,sans-serif;color:#2d3585;background:#fff;border-radius:14px;padding:14px 18px;box-shadow:0 8px 20px #1c215022}
@@ -181,7 +197,7 @@ body>.pocket{position:relative;z-index:2;width:min(88vw,390px);height:112px;marg
 const pocket=document.createElement('div');pocket.className='pocket';pocket.setAttribute('aria-live','polite');scene.after(pocket);
 const vcf=document.querySelector('.actions a[href$=".vcf"]');
 const rdv=document.querySelector('.actions a[href^="http"]');
-const idle='<b>PORTEFEUILLE</b><span>↓ Glissez la carte pour la ranger</span>';
+const idle='<b>PORTEFEUILLE</b><span>↓ Touchez ici ou glissez la carte pour la ranger</span>';
 pocket.innerHTML=idle;
 let p=null,mode=null,filed=false;
 const anim='translate .6s cubic-bezier(.3,.7,.3,1),scale .6s,clip-path .6s';
@@ -242,6 +258,7 @@ for(const el of [scene,pocket]){
   if(d<-35)pocket.querySelector('[data-back]').onclick({isTrusted:true});else pose(base,S,0)});
  el.addEventListener('pointercancel',()=>{if(!pull)return;pose(pull.base,S,0);pull=null});
 }
+pocket.addEventListener('click',e=>{if(filed||moving||e.target.closest('a,[data-back]'))return;file()});
 card.addEventListener('click',e=>{if(e.isTrusted&&e.detail&&e.target.closest('dd a'))e.preventDefault()});
 // toucher un QR code (la carte capte les gestes, on repère donc le QR sous le doigt)
 function tap(x,y){
@@ -257,15 +274,17 @@ function tap(x,y){
  if(x<r.left-6||x>r.right+6||y<r.top-6||y>r.bottom+6)return;
  if(front)rdv.click();else if(vcf)vcf.click();
 }
-scene.onpointerdown=e=>{if(filed)return;p={x:e.clientX,y:e.clientY,rx,ry};mode=null;scene.setPointerCapture(e.pointerId);scene.classList.add('drag')};
+let vel=0,tokn=0;
+const glide=()=>{const tk=++tokn;let v=vel,t0=performance.now();if(Math.abs(v)<.03)return;const f=now=>{if(tk!==tokn||filed)return;const dt=Math.min(32,now-t0);t0=now;ry+=v*dt;v*=Math.pow(.987,dt);draw();if(Math.abs(v)>.004)requestAnimationFrame(f)};requestAnimationFrame(f)};
+scene.onpointerdown=e=>{if(filed)return;vel=0;tokn++;p={x:e.clientX,y:e.clientY,rx,ry,lx:e.clientX,lt:e.timeStamp};mode=null;scene.setPointerCapture(e.pointerId);scene.classList.add('drag')};
 scene.onpointermove=e=>{
  if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
- if(!mode){if(Math.hypot(dx,dy)<8)return;mode=dy>Math.abs(dx)?'keep':'turn'}
- if(mode==='turn'){ry=p.ry+dx*.6;rx=Math.max(-35,Math.min(35,p.rx-dy*.3));draw()}
+ if(!mode){if(Math.hypot(dx,dy)<5)return;mode=dy>Math.abs(dx)*1.4?'keep':'turn'}
+ if(mode==='turn'){const dtm=e.timeStamp-p.lt;if(dtm>0)vel=.7*vel+.3*((e.clientX-p.lx)*.95/dtm);p.lx=e.clientX;p.lt=e.timeStamp;ry=p.ry+dx*.95;rx=Math.max(-35,Math.min(35,p.rx-dy*.4));draw()}
  else{scene.style.transition='none';scene.style.translate='0 '+Math.max(0,Math.min(140,dy))+'px';pocket.classList.toggle('ready',dy>60)}
 };
-scene.onpointerup=e=>{if(!p)return;const dy=e.clientY-p.y;p=null;scene.classList.remove('drag');
- if(!mode)tap(e.clientX,e.clientY);else if(mode==='keep'){if(dy>60)file();else{pocket.classList.remove('ready');rest()}}};
+scene.onpointerup=e=>{if(!p)return;const dy=e.clientY-p.y,lt0=p.lt;p=null;scene.classList.remove('drag');
+ if(!mode)tap(e.clientX,e.clientY);else if(mode==='turn'){if(e.timeStamp-lt0>80)vel=0;glide()}else if(mode==='keep'){if(dy>60)file();else{pocket.classList.remove('ready');rest()}}};
 scene.onpointercancel=()=>{p=null;scene.classList.remove('drag');pocket.classList.remove('ready');if(!filed)rest()};
 document.getElementById('replay')?.addEventListener('click',()=>{if(filed)pocket.querySelector('[data-back]').click()},true);
 // raccourci sur l'écran d'accueil
@@ -281,6 +300,172 @@ keep.onclick=async()=>{
  help.textContent=ios?'Sur iPhone : touchez le bouton Partager (parfois dans le menu ⋯), puis « Sur l’écran d’accueil » et « Ajouter ».':'Ouvrez le menu du navigateur (⋮), puis « Ajouter à l’écran d’accueil ».';
  help.hidden=!help.hidden;
 };
+})();
+</script>
+<style>
+body>#v2d{position:fixed!important;inset:0;z-index:50;overflow-y:auto;overscroll-behavior:contain;display:none;background:radial-gradient(ellipse at 50% 0,#2b3478,#0b0e24 72%);font-family:Montserrat,system-ui,sans-serif;color:#2d3585}
+body>#v2d.open{display:block}
+#v2d .pg{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;justify-content:center;width:min(100%,420px);margin:0 auto;padding:12px 14px 14px;animation:pgin .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes pgin{from{opacity:0;transform:translateY(30px) scale(.98)}}
+#v2d .tk{filter:drop-shadow(0 22px 28px #0009)}
+#v2d .main{position:relative;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;padding:0 14px 18px;-webkit-mask:radial-gradient(circle 13px at 0 100%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 100%,#0000 96%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 13px at 0 100%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 100%,#0000 96%,#000) right/51% 100% no-repeat}
+#v2d .head{position:relative;margin:0 -14px;aspect-ratio:3.4}
+#v2d .head>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#v2d .back2{position:absolute;top:12px;left:12px;width:38px;height:38px;border-radius:50%;border:0;background:#1c215073;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;cursor:pointer;display:grid;place-items:center}
+#v2d .back2 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#v2d .logo{display:block;width:40%;margin:2px auto 8px}
+#v2d h2{margin:0 12px;text-align:center;font:700 21px/1.2 Montserrat,system-ui,sans-serif}
+#v2d .role{text-align:center;margin:4px 0 14px;font:500 11.5px Montserrat,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#5b87c0}
+#v2d .loc{text-align:center;margin:4px 0 18px;font:500 12px Montserrat,system-ui,sans-serif;color:#8087aa}
+#v2d .list{display:flex;flex-direction:column;gap:7px}
+#v2d .row{text-align:left;display:flex;align-items:center;gap:13px;padding:11px 12px;border-radius:16px;background:#f2f4fa;color:#2d3585;text-decoration:none;transition:transform .15s}
+#v2d .row:active{transform:scale(.98)}
+#v2d .ico{flex:none;width:42px;height:42px;border-radius:13px;background:#fff;display:grid;place-items:center;box-shadow:0 2px 6px #2d35851a}
+#v2d svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#v2d .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font:600 14.5px Montserrat,system-ui,sans-serif}
+#v2d .tx small{font:500 12px Montserrat,system-ui,sans-serif;color:#7b82a6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v2d .row>svg.i{width:17px;height:17px;color:#b3b8d2}
+#v2d .row.hl{padding:9px 12px 9px 8px;background:linear-gradient(160deg,#4651b0,#2d3585);color:#fff;box-shadow:0 10px 20px #2d35853d}
+#v2d .row.hl .ico{background:#ffffff26;box-shadow:none}
+#v2d .row.hl small,#v2d .row.hl>svg.i{color:#dfe3fb}
+#v2d .stub{position:relative;background:#fff;border-radius:0 0 24px 24px;padding:20px 14px 14px;-webkit-mask:radial-gradient(circle 13px at 0 0,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 0,#0000 96%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 13px at 0 0,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 0,#0000 96%,#000) right/51% 100% no-repeat}
+#v2d .stub::before{content:"";position:absolute;left:20px;right:20px;top:0;border-top:2px dashed #c4c8da}
+#v2d .qrs2{display:flex;justify-content:center;gap:16px}
+#v2d .qrs2 a{width:98px;text-align:center;color:#2d3585;text-decoration:none;font:600 10.5px Montserrat,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+#v2d .qrs2 img{display:block;width:100%;border:1px solid #dfe2ee;border-radius:13px;padding:4px;margin-bottom:7px;background:#fff}
+#v2d .hint2{text-align:center;margin:9px 0 0;font:500 10px Montserrat,system-ui,sans-serif;letter-spacing:.2em;color:#8d93b5;text-transform:uppercase}
+#v2d .bar{position:relative;z-index:1;display:flex;justify-content:center;padding:14px 0 0}
+#v2d .bar a{width:100%;padding:14px;border-radius:99px;text-align:center;text-decoration:none;background:#fff;color:#2d3585;font:600 14.5px Montserrat,system-ui,sans-serif;box-shadow:0 8px 22px #0006}
+#v2d .g2{display:flex;flex-direction:column;gap:7px}#v2d .row.sm{padding:7px 12px 7px 8px;gap:11px}#v2d .row.sm .ico{width:34px;height:34px;border-radius:11px}#v2d .row.sm>svg.i{display:none}#v2d .row.sm .tx{font-size:13.5px;line-height:1.3;overflow-wrap:anywhere}#v2d .tx small:empty{display:none}
+@media (prefers-reduced-motion:reduce){#v2d .pg{animation:none}}
+#v2d .tools{position:absolute;top:12px;right:12px;display:flex;gap:8px}
+#v2d .tools button{height:38px;min-width:38px;padding:0 11px;border-radius:99px;border:0;background:#1c215073;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;cursor:pointer;display:grid;place-items:center;font:600 12px Montserrat,system-ui,sans-serif;letter-spacing:.05em}
+#v2d .tools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#v2d .rw{position:relative}
+#v2d .rw .row{padding-right:56px}
+#v2d .cp{position:absolute;right:8px;top:50%;translate:0 -50%;width:36px;height:36px;border-radius:11px;border:0;background:#fff;color:#2d3585;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 6px #2d35851a}
+#v2d .cp svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#v2d .cp:active{scale:.92}
+#minor{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;max-width:340px}
+#minor button{font:500 12.5px Montserrat,system-ui,sans-serif;padding:8px 4px;border:0;background:none;color:#5d6489;text-decoration:underline;text-underline-offset:3px;cursor:pointer;letter-spacing:0}
+</style>
+<script>
+(()=>{
+const SITE='https://mimaf3.github.io/imma/DrMajer/';
+let LANG='fr';
+try{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='fr'){LANG=q;try{localStorage.setItem('lang',q)}catch(e){}}else if(localStorage.getItem('lang')==='en')LANG='en'}catch(e){}
+const EN={
+'Prendre RDV':'Book online','Ajouter aux contacts':'Add to contacts','Retourner la carte':'Flip the card','Revoir l’animation':'Replay animation',
+'Voir en version 2D':'View 2D version','Partager la carte':'Share this card','English':'Français','Conserver la carte':'Keep this card','Carte conservée ✓':'Card saved ✓',
+'Mon contact':'My contact','Radiologue':'Radiologist','Tél.':'Tel.','E-mail':'Email','Web':'Web','Adresse':'Address',
+'Glissez de côté pour tourner. Touchez le portefeuille (ou glissez vers le bas) pour ranger. Touchez un QR code, le téléphone, l’e-mail ou le site pour l’ouvrir.':'Swipe sideways to turn. Tap the wallet (or swipe down) to store the card. Tap a QR code, the phone number, the email or the website to open it.',
+'PORTEFEUILLE':'WALLET','↓ Touchez ici ou glissez la carte pour la ranger':'↓ Tap here or swipe the card down to store it','CARTE RANGÉE ✓':'CARD STORED ✓','Enregistrer le contact':'Save contact',
+'Contact indisponible dans cet aperçu':'Contact unavailable in this preview','↑ Glissez vers le haut ou touchez ici':'↑ Swipe up or tap here',
+'Sur iPhone : touchez le bouton Partager (parfois dans le menu ⋯), puis « Sur l’écran d’accueil » et « Ajouter ».':'On iPhone: tap the Share button (sometimes in the ⋯ menu), then “Add to Home Screen” and “Add”.',
+'Ouvrez le menu du navigateur (⋮), puis « Ajouter à l’écran d’accueil ».':'Open the browser menu (⋮), then “Add to Home screen”.',
+'Retour à la carte 3D':'Back to the 3D card','Carte de visite, version 2D':'Business card, 2D version','Prendre rendez-vous':'Book an appointment','En ligne, sur Doctolib':'Online, via Doctolib',
+'Appeler le':'Call','Envoyer un e-mail':'Send an email','Site web':'Website','Itinéraire':'Directions','Copier':'Copy','Partager':'Share',
+'Numéro copié':'Number copied','E-mail copié':'Email copied','Adresse copiée':'Address copied','Lien copié':'Link copied',
+'Carte de visite du Dr Michael Majer, radiologue':'Business card of Dr Michael Majer, radiologist',
+'QR code de prise de rendez-vous':'Appointment QR code','QR code du contact':'Contact QR code',
+'Le contact s’ouvrira une fois la page mise en ligne.':'The contact will open once the page is online.'};
+const T=s=>LANG==='en'&&EN[s]||s;
+// traduction du texte déjà présent dans la page (et de celui que le code ajoute ensuite)
+const sweep=()=>{
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)||n.parentNode.closest('#v2d')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+ for(let n;n=w.nextNode();){
+  const cur=n.nodeValue,k=n.__k||cur.trim();
+  if(!(k in EN))continue;
+  n.__k=k;const want=LANG==='en'?EN[k]:k;
+  if(cur.trim()!==want)n.nodeValue=cur.replace(cur.trim(),want);
+ }
+ for(const im of document.querySelectorAll('img[alt]')){
+  const k=im.__k||im.alt;if(!(k in EN))continue;im.__k=k;const want=LANG==='en'?EN[k]:k;if(im.alt!==want)im.alt=want;
+ }
+};
+let pend=false;
+new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;sweep()})}).observe(document.body,{childList:true,subtree:true,characterData:true});
+// ---------- carte 2D
+const rdv=document.querySelector('.actions a[href^="http"]'),vcf=document.querySelector('.actions a[href$=".vcf"]');
+const qrR=card.querySelector('.front .qrs img'),qrC=card.querySelector('.back .qrs img'),logo=card.querySelector('.front img[alt="IMMA Radiologie"]');
+const ic={cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/>',
+ tel:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+ web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+ map:'<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ go:'<path d="m9 6 6 6-6 6"/>',
+ cp:'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.500 2.500 0 0 1 7.500 4H15"/>',
+ sh:'<path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>'};
+const svg=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>`;
+const row=(h,k,t,s,ex='',cl='')=>`<a class="row ${cl}" href="${h}" ${ex}><span class="ico">${svg(k)}</span><span class="tx">${t}<small>${s}</small></span>${svg('go')}</a>`;
+const cpb=(txt,msg)=>`<button class="cp" type="button" data-copy="${txt}" data-msg="${msg}" aria-label="${T('Copier')}">${svg('cp','')}</button>`;
+const ext='target="_blank" rel="noopener"';
+const ADDR='34 avenue de la République, 94700 Maisons-Alfort';
+const o=document.createElement('div');o.id='v2d';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+function build(){
+o.setAttribute('aria-label',T('Carte de visite, version 2D'));
+o.innerHTML=`<div class="pg"><div class="tk"><div class="main">
+<div class="head"><svg viewBox="269 192 1227 500" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="d9" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#464fab"/><stop offset="1" stop-color="#2d3585"/></linearGradient><linearGradient id="l9" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#5b87c0"/><stop offset="1" stop-color="#2f3a80"/></linearGradient><filter id="f9" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dy="14" stdDeviation="16" flood-color="#1c2150" flood-opacity=".35"/></filter></defs>
+<path filter="url(#f9)" fill="#bcb9b9" d="M269 192H1496V495C1360 405 1150 390 955 422L700 450V192Z"/>
+<path filter="url(#f9)" fill="url(#l9)" d="M269 192H1100L1042 350C850 510 660 686 395 686H269Z"/>
+<path filter="url(#f9)" fill="url(#d9)" d="M269 192H1496V324C1360 283 1180 290 1042 351C800 480 540 608 269 600Z"/><path fill="none" stroke="#dfe3f2" stroke-width="1.5" vector-effect="non-scaling-stroke" d="M269 600C540 608 800 480 1042 351C1180 290 1360 283 1496 324"/></svg>
+<button class="back2" type="button" aria-label="${T('Retour à la carte 3D')}"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<div class="tools"><button type="button" data-lang aria-label="${LANG==='en'?'Français':'English'}">${LANG==='en'?'FR':'EN'}</button><button type="button" data-share aria-label="${T('Partager')}">${svg('sh','')}</button></div></div>
+<img class="logo" alt="IMMA Radiologie" src="${logo?logo.src:''}">
+<h2>Dr Michael Majer</h2><p class="role">${T('Radiologue')}</p>
+<div class="list">
+${rdv?row(rdv.href,'cal',T('Prendre rendez-vous'),T('En ligne, sur Doctolib'),'target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"','hl'):''}
+<div class="g2">
+<div class="rw">${row('tel:+33769798288','tel','07 69 79 82 88','',`aria-label="${T('Appeler le')} 07 69 79 82 88"`,'sm')}${cpb('07 69 79 82 88','Numéro copié')}</div>
+<div class="rw">${row('mailto:michaelmajermd@gmail.com','mail','michaelmajermd@gmail.com','',`aria-label="${T('Envoyer un e-mail')}"`,'sm')}${cpb('michaelmajermd@gmail.com','E-mail copié')}</div>
+${row('https://imma-radiologie.fr','web','imma-radiologie.fr','',ext+` aria-label="${T('Site web')}"`,'sm')}
+<div class="rw">${row('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('34 avenue de la République 94700 Maisons-Alfort'),'map','34 avenue de la République<br>94700 Maisons-Alfort','',ext+` aria-label="${T('Itinéraire')}"`,'sm')}${cpb(ADDR,'Adresse copiée')}</div>
+</div></div></div>
+<div class="stub"><div class="qrs2"><a ${rdv?`href="${rdv.href}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"`:''}><img alt="${T('QR code de prise de rendez-vous')}" src="${qrR?qrR.src:''}">${T('Prendre RDV')}</a><a ${vcf?`href="${vcf.getAttribute('href')}"`:'data-novcf'}><img alt="${T('QR code du contact')}" src="${qrC?qrC.src:''}">${T('Mon contact')}</a></div></div></div>
+<div class="bar"><a ${vcf?`href="${vcf.getAttribute('href')}"`:'href="#" data-novcf'}>${T('Ajouter aux contacts')}</a></div></div>`;
+}
+build();
+document.body.append(o);
+function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.append(t);t.style.cssText='position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:60;width:min(90vw,340px);background:#10143a;color:#fff;font:500 13px/1.5 Montserrat,system-ui,sans-serif;padding:12px 16px;border-radius:12px;text-align:center'}t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2600)}
+async function copy(txt,msg){
+ let ok=false;
+ try{await navigator.clipboard.writeText(txt);ok=true}catch(e){
+  try{const a=document.createElement('textarea');a.value=txt;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}catch(e2){}
+ }
+ toast(ok?T(msg):txt);
+}
+async function share(){
+ const url=SITE+(LANG==='en'?'?lang=en':'');
+ try{if(navigator.share){await navigator.share({title:'Dr Michael Majer · IMMA Radiologie',text:T('Carte de visite du Dr Michael Majer, radiologue'),url});return}}catch(e){if(e&&e.name==='AbortError')return}
+ copy(url,'Lien copié');
+}
+// liens discrets sous la carte 3D
+const box=document.createElement('div');box.id='minor';
+const rp=document.getElementById('replay');
+const mk=(id,txt,fn)=>{const b=document.createElement('button');b.id=id;b.type='button';b.textContent=txt;b.onclick=fn;return b};
+const btn=mk('open2d','Voir en version 2D',()=>open());
+const shb=mk('share3d','Partager la carte',share);
+const lgb=mk('lang3d','English',()=>setLang(LANG==='en'?'fr':'en'));
+document.getElementById('flip').after(box);
+box.append(...(rp?[rp]:[]),btn,shb,lgb);
+function setLang(l){
+ LANG=l;try{localStorage.setItem('lang',l)}catch(e){}
+ document.documentElement.lang=l;sweep();build();
+}
+let last=null;
+const open=()=>{last=document.activeElement;o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';(o.querySelector('.back2')||o).focus({preventScroll:true})};
+const close=()=>{o.classList.remove('open');document.body.style.overflow='';last&&last.focus&&last.focus({preventScroll:true})};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&o.classList.contains('open'))close()});
+o.addEventListener('click',e=>{
+ const c=e.target.closest('[data-copy]');if(c){copy(c.dataset.copy,c.dataset.msg);return}
+ if(e.target.closest('[data-lang]')){setLang(LANG==='en'?'fr':'en');return}
+ if(e.target.closest('[data-share]')){share();return}
+ if(e.target.closest('.back2')){close();return}
+ if(e.target.closest('[data-novcf]')){e.preventDefault();toast(T('Le contact s’ouvrira une fois la page mise en ligne.'))}else if(e.target===o)close();
+});
+document.documentElement.lang=LANG;sweep();
+// téléphones peu puissants, mouvement réduit, économiseur de données… : on affiche directement la 2D (?v=2d ou ?v=3d forcent le choix)
+if(window.PREF2D)open();
 })();
 </script>
 </body>
